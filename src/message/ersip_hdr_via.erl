@@ -127,7 +127,7 @@ take_topmost(IOList) ->
     case parse_via_with_rest(Bin) of
         {ok, Via, <<",", Rest/binary>>} ->
             case validate_topmost_via(Via) of
-                ok -> {ok, Via, Rest};
+                ok -> {ok, Via, ersip_bin:trim_head_lws(Rest)};
                 {error, Reason} -> {error, {invalid_via, Reason}}
             end;
         {ok, Via, <<>>} ->

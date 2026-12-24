@@ -414,6 +414,16 @@ take_topmost_2_test() ->
     ?assertMatch({ok, _, Rest}, Result),
     ok.
 
+%% RFC 3261, 7.3.1 and 25.1: COMMA = SWS "," SWS
+take_topmost_space_around_comma_test() ->
+    Rest = <<"SIP/2.0/UDP 127.0.0.2:5060;branch=z9hG4bKb">>,
+    Topmost = <<"SIP/2.0/UDP 127.0.0.99:5091;branch=z9hG4bKa">>,
+    [begin
+         {ok, _, Rest} = ersip_hdr_via:take_topmost(<<Topmost/binary, Comma/binary, Rest/binary>>),
+         ?assertMatch({ok, _}, ersip_hdr_via:parse(Rest))
+     end || Comma <- [<<", ">>, <<" ,">>, <<" , ">>, <<",\t">>]],
+    ok.
+
 take_topmost_error_test() ->
     ?assertMatch({error, {invalid_via, _}}, ersip_hdr_via:take_topmost(<<",">>)),
     ?assertMatch({error, {invalid_via, _}}, ersip_hdr_via:take_topmost(<<"SIP/3.0/UDP 127.0.0.2:5060">>)),

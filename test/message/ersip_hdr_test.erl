@@ -51,7 +51,9 @@ allow_compact_test() ->
             <<"OPTIONS">>
            ],
            H0),
-    ?assertEqual(<<"Allow: ACK, INVITE, OPTIONS">>,
+    ?assertEqual(<<"Allow: ACK\r\n"
+                   "Allow: INVITE\r\n"
+                   "Allow: OPTIONS">>,
                  serialize_to_bin(H1)).
 
 contact_test() ->

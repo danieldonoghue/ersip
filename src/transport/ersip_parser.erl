@@ -234,8 +234,6 @@ add_header([H], Msg) ->
                fun(Bin) -> ersip_parser_aux:parse_sep($:, Bin) end,
                fun ersip_parser_aux:trim_lws/1],
     case ersip_parser_aux:parse_all(H, Parsers) of
-        {ok, [_, _, _, _], <<>>} ->
-            {ok, Msg};
         {ok, [HName, _, _, _], V} ->
             Msg1 = ersip_msg:add(HName, V, Msg),
             {ok, Msg1};

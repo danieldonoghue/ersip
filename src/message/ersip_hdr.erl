@@ -119,14 +119,12 @@ take_topmost(#header{values = [V | Rest]} = H) ->
 %% @doc serialize header values in reverse iolist If Acc is not empty
 %% then also adds CR LF before adding header. If header has more than
 %% one value then multiple headers are added separated by CR LF.
+%%
+%% Values are never joined with a comma: RFC 3261 7.3.1 permits this
+%% only for headers that are defined as a comma-separated list.
 -spec serialize_rev_iolist(header(), list()) -> list().
-serialize_rev_iolist(#header{key = Key} = Header, Acc) ->
-    case use_comma(Key) of
-        true ->
-            serialize_rev_iolist_comma_impl(ensure_raw_values(Header), Acc);
-        false ->
-            serialize_rev_iolist_impl(ensure_raw_values(Header), Acc)
-    end.
+serialize_rev_iolist(#header{} = Header, Acc) ->
+    serialize_rev_iolist_impl(ensure_raw_values(Header), Acc).
 
 %% @doc Get integer value from the header.
 -spec as_integer(header()) -> {ok, integer()} | {error, Error} when
@@ -174,26 +172,3 @@ serialize_rev_iolist_impl(#header{name = Name, values = [V | Rest]} = H, []) ->
 serialize_rev_iolist_impl(#header{name = Name, values = [V | Rest]} = H, Acc) ->
     serialize_rev_iolist_impl(H#header{values = Rest},
                               [V, <<": ">>, Name, <<"\r\n">> | Acc]).
-
-%% @private
--spec serialize_rev_iolist_comma_impl(header(), list()) -> list().
-serialize_rev_iolist_comma_impl(#header{values = []}, Acc) ->
-    Acc;
-serialize_rev_iolist_comma_impl(#header{name = Name, values = Vs}, []) ->
-    rev_comma_sep_values(Vs, [<<": ">> , Name]);
-serialize_rev_iolist_comma_impl(#header{name = Name, values = Vs}, Acc) ->
-    rev_comma_sep_values(Vs, [<<": ">> , Name, <<"\r\n">> | Acc]).
-
-%% @private
--spec rev_comma_sep_values([value()], value()) -> iolist().
-rev_comma_sep_values([LastVal], Acc) ->
-    [LastVal | Acc];
-rev_comma_sep_values([Val | Rest], Acc) ->
-    rev_comma_sep_values(Rest, [<<", ">>, Val | Acc]).
-
-%% @private
--spec use_comma(header_key()) -> boolean().
-use_comma(?ERSIPH_VIA) ->     false;
-use_comma(?ERSIPH_CONTACT) -> false;
-use_comma(_) ->
-    true.

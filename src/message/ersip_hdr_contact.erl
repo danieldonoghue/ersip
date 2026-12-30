@@ -10,6 +10,7 @@
 
 -export([new/1,
          uri/1,
+         set_uri/2,
          display_name/1,
          expires/1,
          expires/2,
@@ -78,6 +79,11 @@ new(URI) ->
 -spec uri(contact()) -> ersip_uri:uri().
 uri(#contact{uri = URI}) ->
     URI.
+
+%% @doc Set URI of Contact header. All other parts stay.
+-spec set_uri(ersip_uri:uri(), contact()) -> contact().
+set_uri(URI, #contact{} = Contact) ->
+    Contact#contact{uri = URI}.
 
 %% @doc Get display name from Contact header.
 -spec display_name(contact()) -> ersip_nameaddr:display_name().

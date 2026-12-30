@@ -23,6 +23,8 @@
         ]).
 -export_type([option_tag_list/0]).
 
+-include("ersip_headers.hrl").
+
 %%===================================================================
 %% Types
 %===================================================================
@@ -84,7 +86,11 @@ parse(Header) ->
         [] ->
             {error, no_option_tag_list};
         HeaderList ->
-            parse_tag_list(HeaderList)
+            case ersip_hdr:make_key(Header) of
+                %% Only Supported can be empty (RFC 3261 25.1).
+                ?ERSIPH_SUPPORTED -> parse_tag_list([H || H <- HeaderList, H /= <<>>]);
+                _ -> parse_tag_list(HeaderList)
+            end
     end.
 
 %% @doc Build raw SIP header from options tags list.
@@ -116,6 +122,8 @@ raw({option_tag_list, _} = OTL) ->
 %%===================================================================
 
 -spec parse_tag_list([iolist() | binary()]) -> parse_result().
+parse_tag_list([]) ->
+    {ok, from_list([])};
 parse_tag_list(Headers) ->
     AllTagsBin = iolist_to_binary(ersip_iolist:join($,, Headers)),
     AllTags0 = binary:split(AllTagsBin, <<",">>, [global]),

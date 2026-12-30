@@ -124,7 +124,8 @@ raw({allow, _} = Allow) ->
 -spec parse_header_list([binary()]) -> parse_result().
 parse_header_list(HeaderList) ->
     try
-        MethodList0 = [binary:split(H, <<",">>, [global]) || H <- HeaderList],
+        %% The header can be empty (RFC 3261 25.1).
+        MethodList0 = [binary:split(H, <<",">>, [global]) || H <- HeaderList, H /= <<>>],
         MethodList1 = lists:flatten(MethodList0),
         MethodList = [ersip_bin:trim_lws(Tag) || Tag <- MethodList1],
         L = lists:map(fun(Val) ->
